@@ -1,10 +1,12 @@
 import uuid
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DBSession
 
-from app.database import get_db
+from app.database import get_db, get_session_factory
+from app.guard import limit_chat
 from app.errors import NotFoundError
 from app.models import ChatSession, Message
 from app.schemas import MessageCreate, MessageOut, SessionCreate, SessionOut
@@ -34,13 +36,35 @@ def get_session(session_id: uuid.UUID, db: DBSession = Depends(get_db)) -> ChatS
     return _get_session_or_404(db, session_id)
 
 
-@router.post("/sessions/{session_id}/messages", response_model=MessageOut, status_code=201)
+@router.post(
+    "/sessions/{session_id}/messages",
+    response_model=MessageOut,
+    status_code=201,
+    dependencies=[Depends(limit_chat)],
+)
 def post_message(
     session_id: uuid.UUID, payload: MessageCreate, db: DBSession = Depends(get_db)
 ) -> Message:
     _get_session_or_404(db, session_id)  # 404s before doing any work if the session is bogus
     assistant_message = chat_service.generate_response(db, session_id, payload.content)
     return assistant_message
+
+
+@router.post("/sessions/{session_id}/messages/stream", dependencies=[Depends(limit_chat)])
+def stream_message(
+    session_id: uuid.UUID,
+    payload: MessageCreate,
+    db: DBSession = Depends(get_db),
+    session_factory=Depends(get_session_factory),
+) -> StreamingResponse:
+    """Same turn as POST /messages, delivered as server-sent events (see
+    chat_service.stream_response for the event types)."""
+    _get_session_or_404(db, session_id)
+    return StreamingResponse(
+        chat_service.stream_response(session_factory, session_id, payload.content),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.get("/sessions/{session_id}/messages", response_model=list[MessageOut])

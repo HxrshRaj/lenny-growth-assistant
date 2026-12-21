@@ -26,3 +26,9 @@ def get_db() -> Generator[Session, None, None]:
         yield db
     finally:
         db.close()
+
+
+def get_session_factory():
+    """For streaming endpoints, which open their own session inside the response
+    body (a yield-dependency's session may already be closed by then)."""
+    return SessionLocal
