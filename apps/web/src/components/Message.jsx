@@ -2,9 +2,10 @@ import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { extractArtifact } from "../utils/extractArtifact";
+import { shortTimestamp } from "../sse";
 
 export default function Message({ message, onViewArtifact }) {
-  const [showSources, setShowSources] = useState(false);
+  const [showSources, setShowSources] = useState(true);
   const isUser = message.role === "user";
   const { prose, artifact } = isUser ? { prose: message.content, artifact: null } : extractArtifact(message.content);
   const hasCitations = message.citations && message.citations.length > 0;
@@ -23,7 +24,11 @@ export default function Message({ message, onViewArtifact }) {
           </button>
         )}
 
-        {!isUser && !message.error && (
+        {message.streaming && !message.content && (
+          <span className="message__thinking">Found {message.citations?.length || 0} sources, writing…</span>
+        )}
+
+        {!isUser && !message.error && !message.streaming && (
           <div className="message__meta">
             {message.model_provider && (
               <span className="message__meta-tag" title={message.model_name || ""}>
@@ -56,7 +61,17 @@ export default function Message({ message, onViewArtifact }) {
                     <a href={c.source_url} target="_blank" rel="noreferrer">
                       {c.guest} — {c.title}
                     </a>{" "}
-                    <span className="message__citation-ts">@ {c.start_timestamp}</span>
+                    {c.start_timestamp && c.start_timestamp !== "unknown" && (
+                      <a
+                        className="message__citation-ts"
+                        href={c.source_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Watch this moment on YouTube"
+                      >
+                        ▶ {shortTimestamp(c.start_timestamp)}
+                      </a>
+                    )}
                     <div className="message__citation-preview">{c.text_preview}</div>
                   </li>
                 ))}

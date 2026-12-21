@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Message from "./Message";
 
-export default function ChatPanel({ messages, onSend, loading, onViewArtifact }) {
+export default function ChatPanel({ messages, onSend, loading, disabled, starterQuestions = [], onViewArtifact }) {
   const [draft, setDraft] = useState("");
   const listRef = useRef(null);
 
@@ -12,7 +12,7 @@ export default function ChatPanel({ messages, onSend, loading, onViewArtifact })
   function handleSubmit(e) {
     e.preventDefault();
     const trimmed = draft.trim();
-    if (!trimmed || loading) return;
+    if (!trimmed || loading || disabled) return;
     onSend(trimmed);
     setDraft("");
   }
@@ -22,9 +22,19 @@ export default function ChatPanel({ messages, onSend, loading, onViewArtifact })
       <div className="chat-panel__messages" ref={listRef} role="log" aria-live="polite" aria-label="Conversation">
         {messages.length === 0 && !loading && (
           <div className="chat-panel__empty">
-            <p>Ask a product or growth question grounded in Lenny&apos;s Podcast transcripts.</p>
+            <p>Ask a product or growth question. Answers come only from Lenny&apos;s Podcast transcripts, with
+              links to the exact moment in each episode.</p>
+            {starterQuestions.length > 0 && (
+              <div className="chat-panel__starters" aria-label="Starter questions">
+                {starterQuestions.map((q) => (
+                  <button key={q} className="chat-panel__starter" disabled={disabled} onClick={() => onSend(q)}>
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
             <p className="chat-panel__empty-hint">
-              Try: &quot;What makes a great PM?&quot; or &quot;Turn this into a Ship 30 for 30 essay&quot;
+              You can also ask for a Ship 30 for 30 essay, or a Markdown or HTML artifact.
             </p>
           </div>
         )}
@@ -55,7 +65,7 @@ export default function ChatPanel({ messages, onSend, loading, onViewArtifact })
           aria-label="Message"
           rows={2}
         />
-        <button type="submit" disabled={loading || !draft.trim()}>
+        <button type="submit" disabled={loading || disabled || !draft.trim()}>
           Send
         </button>
       </form>

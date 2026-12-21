@@ -16,6 +16,8 @@ export default function App() {
   const [artifact, setArtifact] = useState(null);
   const [banner, setBanner] = useState(null);
   const [bootError, setBootError] = useState(null);
+  // Free hosting sleeps when idle; the first request can take ~a minute.
+  const [waking, setWaking] = useState(false);
 
   const refreshConfig = useCallback(() => {
     api
@@ -31,7 +33,7 @@ export default function App() {
   const startNewSession = useCallback(async () => {
     setBootError(null);
     try {
-      const session = await api.createSession();
+      const session = await withWake(() => api.createSession(), setWaking);
       localStorage.setItem(SESSION_STORAGE_KEY, session.id);
       setSessionId(session.id);
       setMessages([]);
@@ -72,16 +74,33 @@ export default function App() {
     };
     setMessages((prev) => [...prev, optimisticUser]);
     setLoading(true);
+    const draftId = `streaming-${Date.now()}`;
+    const patchDraft = (patch) =>
+      setMessages((prev) => prev.map((m) => (m.id === draftId ? { ...m, ...patch(m) } : m)));
     try {
-      const assistantMessage = await api.postMessage(sessionId, content);
-      const fullHistory = await api.listMessages(sessionId);
-      setMessages(fullHistory);
-      if (assistantMessage.error) {
-        setBanner(`Model provider error: ${assistantMessage.error}`);
+      const saved = await api.streamMessage(sessionId, content, {
+        onSources: (citations) => {
+          setLoading(false);
+          setMessages((prev) => [
+            ...prev,
+            { id: draftId, role: "assistant", content: "", citations, streaming: true },
+          ]);
+        },
+        onDelta: (text) => patchDraft((m) => ({ content: m.content + text })),
+      });
+      setMessages((prev) => [...prev.filter((m) => m.id !== draftId), saved]);
+      if (saved.error && saved.error.startsWith("quota_exhausted")) {
+        setBanner("The free model quota for this demo is used up for now. Sources still work; answers resume later.");
+      } else if (saved.error) {
+        setBanner(`Model provider error: ${saved.error}`);
       }
     } catch (e) {
-      setMessages((prev) => prev.filter((m) => m.id !== optimisticUser.id));
-      setBanner(e instanceof ApiError ? e.message : "Something went wrong sending your message.");
+      setMessages((prev) => prev.filter((m) => m.id !== optimisticUser.id && m.id !== draftId));
+      if (e instanceof ApiError && e.status === 429) {
+        setBanner(`${e.message}${e.retryAfter && e.retryAfter < 120 ? ` (try again in ${e.retryAfter}s)` : ""}`);
+      } else {
+        setBanner(e instanceof ApiError ? e.message : "Something went wrong sending your message.");
+      }
     } finally {
       setLoading(false);
     }
@@ -102,13 +121,54 @@ export default function App() {
         </div>
       </header>
 
-      {bootError && <div className="app__banner app__banner--error">{bootError}</div>}
+      {waking && !bootError && (
+        <div className="app__banner app__banner--info" role="status">
+          Waking up the server. This free deployment sleeps when idle, so the first load can take up to a
+          minute.
+        </div>
+      )}
+      {bootError && (
+        <div className="app__banner app__banner--error">
+          {bootError}{" "}
+          <button className="app__banner-retry" onClick={startNewSession}>
+            Retry
+          </button>
+        </div>
+      )}
       {banner && <div className="app__banner app__banner--warn">{banner}</div>}
 
       <main className={`app__main${artifact ? " app__main--split" : ""}`}>
-        <ChatPanel messages={messages} onSend={handleSend} loading={loading} onViewArtifact={setArtifact} />
+        <ChatPanel
+          messages={messages}
+          onSend={handleSend}
+          loading={loading}
+          disabled={!sessionId}
+          starterQuestions={config?.starter_questions || []}
+          onViewArtifact={setArtifact}
+        />
         {artifact && <ArtifactViewer artifact={artifact} onClose={() => setArtifact(null)} />}
       </main>
     </div>
   );
+}
+
+// Show the "waking up" notice if a request is still pending after 4s, and retry
+// gateway errors a free host returns while the instance boots.
+async function withWake(fn, setWaking) {
+  const timer = setTimeout(() => setWaking(true), 4000);
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn();
+      } catch (e) {
+        const booting = !(e instanceof ApiError) || [502, 503, 504].includes(e.status);
+        if (!booting || attempt >= 5) throw e;
+        setWaking(true);
+        await new Promise((r) => setTimeout(r, 8000));
+      }
+    }
+  } finally {
+    clearTimeout(timer);
+    setWaking(false);
+  }
 }

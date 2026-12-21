@@ -18,7 +18,7 @@ export default function ProviderBadge({ config, healthStatus }) {
         {meta.label}
         {" · "}
         {config[meta.modelKey]}
-        {!providerReady && " (unreachable)"}
+        {!providerReady && (config.model_provider === "ollama" ? " (unreachable)" : " (no API key)")}
       </span>
       {healthStatus && healthStatus !== "ok" && (
         <span className="provider-badge provider-badge--warn">⚠ backend {healthStatus}</span>
