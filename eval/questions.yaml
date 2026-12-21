@@ -1,0 +1,108 @@
+# Labelled retrieval eval set for Lenny Growth Assistant.
+#
+# How it was built: every 10th episode folder of ChatPRD/lennys-podcast-transcripts
+# (sorted by name, starting at index 0) was taken, one folder with an empty title was
+# skipped (daniel-lereya), and one question was written about that episode's main
+# subject (from its title, description and transcript), WITHOUT naming the guest.
+# `relevant` lists the episode folder(s) whose transcript answers it: the source
+# folder plus every other folder featuring the same person. The corpus has duplicate
+# and mislabelled folders (e.g. `brandon-chu` holds a Sander Schulhoff episode, and
+# `matt-mullenweg` is the same video as `matt-lemay`), so "same person" is read from
+# the name after the last "|" in each folder's title (falling back to the `guest`
+# field minus a "2.0" suffix), applied by script to all 30 questions -- not picked
+# by looking at retrieval results.
+#
+# Caveat: other episodes may also discuss a topic, so recall here is a lower bound
+# on "found a useful source" -- it measures "found the episode the question was
+# written from". 30 questions is small: treat differences of a few points as noise.
+questions:
+  - id: q01
+    question: How do you know when it's time to leave your job?
+    relevant: [ada-chen-rekhi]
+  - id: q02
+    question: How can a product leader make an impact through authenticity and curiosity?
+    relevant: [ami-vora]
+  - id: q03
+    question: What does it mean to be a full-stack product manager?
+    relevant: [anuj-rathi]
+  - id: q04
+    question: How do you create a new category and build a brand around it?
+    relevant: [barbra-gago]
+  - id: q05
+    question: What prompt engineering techniques actually work in 2025 and which don't?
+    relevant: [brandon-chu, sander-schulhoff]
+  - id: q06
+    question: How do you achieve hypergrowth in your business and your career?
+    relevant: [carilu-dietrich]
+  - id: q07
+    question: What is the role of product operations in a company?
+    relevant: [christine-itwaru]
+  - id: q08
+    question: Why does AI make design, craft and quality the new moat for startups?
+    relevant: [dylan-field, dylan-field-20]
+  - id: q09
+    question: How does Netflix build a culture of excellence in engineering?
+    relevant: [elizabeth-stone]
+  - id: q10
+    question: How can understanding how your brain works improve strategy and decision-making?
+    relevant: [evan-lapointe]
+  - id: q11
+    question: What is customer-led growth and how is it different from the funnel?
+    relevant: [gia-laudi]
+  - id: q12
+    question: Why are AI evals such an important skill for people building AI products?
+    relevant: [hamelshreya, hamel-husain-shreya-shankar]
+  - id: q13
+    question: How do you become an evidence-guided product team?
+    relevant: [itamar-gilad]
+  - id: q14
+    question: What contrarian views are there on fundraising, goals and growth for a calm company?
+    relevant: [jason-fried]
+  - id: q15
+    question: How do you build a world-class data and analytics organization?
+    relevant: [jess-lachs]
+  - id: q16
+    question: How does a small browser startup compete with giants like Google?
+    relevant: [josh-miller]
+  - id: q17
+    question: What was it like leading product at Twitter during the Elon Musk acquisition?
+    relevant: [kayvon-beykpour]
+  - id: q18
+    question: What growth and marketing tactics did OpenAI and Stripe use early on?
+    relevant: [krithika-shankarraman]
+  - id: q19
+    question: How should you price an AI product?
+    relevant: [madhavan-ramanujam, madhavan-ramanujam-20]
+  - id: q20
+    question: What is the one question that can save a product manager's career?
+    relevant: [matt-lemay, matt-mullenweg]
+  - id: q21
+    question: What is SAFe and how does the product owner role fit into it?
+    relevant: [melissa-perri]
+  - id: q22
+    question: Why have so many founders come out of Palantir?
+    relevant: [nabeel-s-qureshi]
+  - id: q23
+    question: How do you drive alignment within a team while keeping work-life balance?
+    relevant: [nikita-bier, nikita-miller]
+  - id: q24
+    question: How should you redefine success and your relationship with money when leaving a traditional career path?
+    relevant: [paul-millerd]
+  - id: q25
+    question: What is product management theater and how do you avoid it?
+    relevant: [ray-cao, marty-cagan, marty-cagan-20]
+  - id: q26
+    question: How can you and your team become more innovative?
+    relevant: [sam-schillace]
+  - id: q27
+    question: What rituals do great teams use to work well together?
+    relevant: [shishir-mehrotra]
+  - id: q28
+    question: How do you practice continuous product discovery?
+    relevant: [teresa-torres]
+  - id: q29
+    question: How should a founder handle a crisis at their company?
+    relevant: [uri-levine, uri-levine-20]
+  - id: q30
+    question: How does Figma build product internally?
+    relevant: [yuhki-yamashata, yamashata]

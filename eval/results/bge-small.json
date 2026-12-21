@@ -1,0 +1,631 @@
+{
+ "name": "bge-small",
+ "run_at": "2026-12-21T12:46:37+00:00",
+ "embedding": "fastembed:BAAI/bge-small-en-v1.5",
+ "model_provider": null,
+ "corpus": {
+  "chunks": 17079,
+  "episodes": 303
+ },
+ "questions": 30,
+ "seconds": 4.3,
+ "summary": {
+  "recall@1": 0.5,
+  "recall@3": 0.633,
+  "recall@5": 0.667,
+  "recall@10": 0.7,
+  "mrr@10": 0.573
+ },
+ "results": [
+  {
+   "id": "q01",
+   "question": "How do you know when it's time to leave your job?",
+   "relevant": [
+    "ada-chen-rekhi"
+   ],
+   "rank": null,
+   "top10": [
+    "graham-weaver",
+    "uri-levine-20",
+    "graham-weaver",
+    "matt-mochary",
+    "alex-hardimen",
+    "paul-millerd",
+    "lauren-ipsen",
+    "bob-moesta-20",
+    "kevin-yien",
+    "ami-vora"
+   ]
+  },
+  {
+   "id": "q02",
+   "question": "How can a product leader make an impact through authenticity and curiosity?",
+   "relevant": [
+    "ami-vora"
+   ],
+   "rank": null,
+   "top10": [
+    "varun-parmar",
+    "varun-parmar",
+    "john-cutler",
+    "petra-wille",
+    "scott-belsky",
+    "marty-cagan-20",
+    "marty-cagan",
+    "ramesh-johari",
+    "tobi-lutke",
+    "laura-schaffer"
+   ]
+  },
+  {
+   "id": "q03",
+   "question": "What does it mean to be a full-stack product manager?",
+   "relevant": [
+    "anuj-rathi"
+   ],
+   "rank": null,
+   "top10": [
+    "melissa-perri",
+    "vikrama-dhiman",
+    "alex-komoroske",
+    "vikrama-dhiman",
+    "melissa-perri",
+    "christopher-miller",
+    "peter-deng",
+    "christine-itwaru",
+    "vikrama-dhiman",
+    "melissa-perri-denise-tilles"
+   ]
+  },
+  {
+   "id": "q04",
+   "question": "How do you create a new category and build a brand around it?",
+   "relevant": [
+    "barbra-gago"
+   ],
+   "rank": 1,
+   "top10": [
+    "barbra-gago",
+    "barbra-gago",
+    "arielle-jackson",
+    "barbra-gago",
+    "jessica-hische",
+    "arielle-jackson",
+    "barbra-gago",
+    "barbra-gago",
+    "zoelle-egner",
+    "barbra-gago"
+   ]
+  },
+  {
+   "id": "q05",
+   "question": "What prompt engineering techniques actually work in 2025 and which don't?",
+   "relevant": [
+    "brandon-chu",
+    "sander-schulhoff"
+   ],
+   "rank": 1,
+   "top10": [
+    "sander-schulhoff",
+    "logan-kilpatrick",
+    "sander-schulhoff",
+    "logan-kilpatrick",
+    "sander-schulhoff",
+    "sander-schulhoff",
+    "vijay",
+    "aparna-chennapragada",
+    "sander-schulhoff",
+    "sander-schulhoff"
+   ]
+  },
+  {
+   "id": "q06",
+   "question": "How do you achieve hypergrowth in your business and your career?",
+   "relevant": [
+    "carilu-dietrich"
+   ],
+   "rank": 3,
+   "top10": [
+    "mayur-kamat",
+    "fareed-mosavat",
+    "carilu-dietrich",
+    "brendan-foody",
+    "shweta-shriva",
+    "elena-verna-30",
+    "elena-verna",
+    "laura-schaffer",
+    "carilu-dietrich",
+    "vikrama-dhiman"
+   ]
+  },
+  {
+   "id": "q07",
+   "question": "What is the role of product operations in a company?",
+   "relevant": [
+    "christine-itwaru"
+   ],
+   "rank": 1,
+   "top10": [
+    "christine-itwaru",
+    "melissa-perri-denise-tilles",
+    "melissa-perri-denise-tilles",
+    "inbal-s",
+    "christine-itwaru",
+    "christine-itwaru",
+    "melissa-perri-denise-tilles",
+    "christine-itwaru",
+    "christine-itwaru",
+    "christine-itwaru"
+   ]
+  },
+  {
+   "id": "q08",
+   "question": "Why does AI make design, craft and quality the new moat for startups?",
+   "relevant": [
+    "dylan-field",
+    "dylan-field-20"
+   ],
+   "rank": 2,
+   "top10": [
+    "cam-adams",
+    "dylan-field-20",
+    "grant-lee",
+    "michael-truell",
+    "jonathan-becker",
+    "aishwarya-naresh-reganti-kiriti-badam",
+    "dylan-field-20",
+    "scott-wu",
+    "anuj-rathi",
+    "tomer-cohen-20"
+   ]
+  },
+  {
+   "id": "q09",
+   "question": "How does Netflix build a culture of excellence in engineering?",
+   "relevant": [
+    "elizabeth-stone"
+   ],
+   "rank": 1,
+   "top10": [
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "elizabeth-stone",
+    "katie-dill",
+    "elizabeth-stone"
+   ]
+  },
+  {
+   "id": "q10",
+   "question": "How can understanding how your brain works improve strategy and decision-making?",
+   "relevant": [
+    "evan-lapointe"
+   ],
+   "rank": 1,
+   "top10": [
+    "evan-lapointe",
+    "evan-lapointe",
+    "evan-lapointe",
+    "evan-lapointe",
+    "evan-lapointe",
+    "evan-lapointe",
+    "ben-williams",
+    "chandra-janakiraman",
+    "anneka-gupta",
+    "jonny-miller"
+   ]
+  },
+  {
+   "id": "q11",
+   "question": "What is customer-led growth and how is it different from the funnel?",
+   "relevant": [
+    "gia-laudi"
+   ],
+   "rank": null,
+   "top10": [
+    "emily-kramer",
+    "emily-kramer",
+    "elena-verna-20",
+    "archie-abrams",
+    "elena-verna-20",
+    "archie-abrams",
+    "hila-qu",
+    "carilu-dietrich",
+    "christopher-miller",
+    "elena-verna-20"
+   ]
+  },
+  {
+   "id": "q12",
+   "question": "Why are AI evals such an important skill for people building AI products?",
+   "relevant": [
+    "hamelshreya",
+    "hamel-husain-shreya-shankar"
+   ],
+   "rank": 1,
+   "top10": [
+    "hamelshreya",
+    "hamel-husain-shreya-shankar",
+    "kevin-weil",
+    "chip-huyen",
+    "aishwarya-naresh-reganti-kiriti-badam",
+    "kevin-weil",
+    "hamelshreya",
+    "hamel-husain-shreya-shankar",
+    "nick-turley",
+    "brendan-foody"
+   ]
+  },
+  {
+   "id": "q13",
+   "question": "How do you become an evidence-guided product team?",
+   "relevant": [
+    "itamar-gilad"
+   ],
+   "rank": 1,
+   "top10": [
+    "itamar-gilad",
+    "itamar-gilad",
+    "albert-cheng",
+    "michael-truell",
+    "itamar-gilad",
+    "janna-bastow",
+    "claire-butler",
+    "jason-fried",
+    "ben-williams",
+    "melissa-perri-denise-tilles"
+   ]
+  },
+  {
+   "id": "q14",
+   "question": "What contrarian views are there on fundraising, goals and growth for a calm company?",
+   "relevant": [
+    "jason-fried"
+   ],
+   "rank": null,
+   "top10": [
+    "patrick-campbell",
+    "tom-conrad",
+    "casey-winters_",
+    "jonathan-lowenhar",
+    "dharmesh-shah",
+    "ryan-hoover",
+    "jonathan-lowenhar",
+    "eric-ries",
+    "gustaf-alstromer",
+    "cam-adams"
+   ]
+  },
+  {
+   "id": "q15",
+   "question": "How do you build a world-class data and analytics organization?",
+   "relevant": [
+    "jess-lachs"
+   ],
+   "rank": 1,
+   "top10": [
+    "jess-lachs",
+    "jess-lachs",
+    "brian-tolkin",
+    "jess-lachs",
+    "tamar-yehoshua",
+    "brian-tolkin",
+    "tamar-yehoshua",
+    "hila-qu",
+    "jess-lachs",
+    "jess-lachs"
+   ]
+  },
+  {
+   "id": "q16",
+   "question": "How does a small browser startup compete with giants like Google?",
+   "relevant": [
+    "josh-miller"
+   ],
+   "rank": 1,
+   "top10": [
+    "josh-miller",
+    "albert-cheng",
+    "eric-simons",
+    "heidi-helfand",
+    "seth-godin",
+    "sarah-tavel",
+    "albert-cheng",
+    "ethan-smith",
+    "timothy-davis",
+    "mike-maples-jr"
+   ]
+  },
+  {
+   "id": "q17",
+   "question": "What was it like leading product at Twitter during the Elon Musk acquisition?",
+   "relevant": [
+    "kayvon-beykpour"
+   ],
+   "rank": 1,
+   "top10": [
+    "kayvon-beykpour",
+    "kayvon-beykpour",
+    "kayvon-beykpour",
+    "kayvon-beykpour",
+    "kayvon-beykpour",
+    "kayvon-beykpour",
+    "shreyas-doshi",
+    "kayvon-beykpour",
+    "keith-coleman-jay-baxter",
+    "bret-taylor"
+   ]
+  },
+  {
+   "id": "q18",
+   "question": "What growth and marketing tactics did OpenAI and Stripe use early on?",
+   "relevant": [
+    "krithika-shankarraman"
+   ],
+   "rank": 1,
+   "top10": [
+    "krithika-shankarraman",
+    "krithika-shankarraman",
+    "david-singleton",
+    "jeanne-grosser",
+    "jeanne-grosser",
+    "krithika-shankarraman",
+    "krithika-shankarraman",
+    "krithika-shankarraman",
+    "bob-baxley",
+    "krithika-shankarraman"
+   ]
+  },
+  {
+   "id": "q19",
+   "question": "How should you price an AI product?",
+   "relevant": [
+    "madhavan-ramanujam",
+    "madhavan-ramanujam-20"
+   ],
+   "rank": 2,
+   "top10": [
+    "krithika-shankarraman",
+    "madhavan-ramanujam-20",
+    "madhavan-ramanujam",
+    "madhavan-ramanujam-20",
+    "madhavan-ramanujam",
+    "grant-lee",
+    "madhavan-ramanujam-20",
+    "madhavan-ramanujam",
+    "grant-lee",
+    "eoghan-mccabe"
+   ]
+  },
+  {
+   "id": "q20",
+   "question": "What is the one question that can save a product manager's career?",
+   "relevant": [
+    "matt-lemay",
+    "matt-mullenweg"
+   ],
+   "rank": null,
+   "top10": [
+    "christopher-miller",
+    "ken-norton",
+    "fareed-mosavat",
+    "anneka-gupta",
+    "melissa",
+    "melissa-perri-denise-tilles",
+    "marty-cagan-20",
+    "marty-cagan",
+    "marty-cagan-20",
+    "marty-cagan"
+   ]
+  },
+  {
+   "id": "q21",
+   "question": "What is SAFe and how does the product owner role fit into it?",
+   "relevant": [
+    "melissa-perri"
+   ],
+   "rank": 5,
+   "top10": [
+    "noam-lovinsky",
+    "christine-itwaru",
+    "melissa-perri-denise-tilles",
+    "christine-itwaru",
+    "melissa-perri",
+    "melissa-perri",
+    "marty-cagan-20",
+    "marty-cagan",
+    "christine-itwaru",
+    "anuj-rathi"
+   ]
+  },
+  {
+   "id": "q22",
+   "question": "Why have so many founders come out of Palantir?",
+   "relevant": [
+    "nabeel-s-qureshi"
+   ],
+   "rank": 1,
+   "top10": [
+    "nabeel-s-qureshi",
+    "nabeel-s-qureshi",
+    "nabeel-s-qureshi",
+    "nabeel-s-qureshi",
+    "nabeel-s-qureshi",
+    "nabeel-s-qureshi",
+    "nabeel-s-qureshi",
+    "dmitry-zlokazov",
+    "nabeel-s-qureshi",
+    "dmitry-zlokazov"
+   ]
+  },
+  {
+   "id": "q23",
+   "question": "How do you drive alignment within a team while keeping work-life balance?",
+   "relevant": [
+    "nikita-bier",
+    "nikita-miller"
+   ],
+   "rank": null,
+   "top10": [
+    "christine-itwaru",
+    "tamar-yehoshua",
+    "melissa-tan",
+    "ravi-mehta",
+    "heidi-helfand",
+    "itamar-gilad",
+    "cam-adams",
+    "ravi-mehta",
+    "evan-lapointe",
+    "varun-parmar"
+   ]
+  },
+  {
+   "id": "q24",
+   "question": "How should you redefine success and your relationship with money when leaving a traditional career path?",
+   "relevant": [
+    "paul-millerd"
+   ],
+   "rank": 6,
+   "top10": [
+    "bob-moesta-20",
+    "bob-moesta-20",
+    "mayur-kamat",
+    "bob-moesta-20",
+    "andy-johns",
+    "paul-millerd",
+    "bob-moesta-20",
+    "paul-millerd",
+    "deb-liu",
+    "uri-levine-20"
+   ]
+  },
+  {
+   "id": "q25",
+   "question": "What is product management theater and how do you avoid it?",
+   "relevant": [
+    "ray-cao",
+    "marty-cagan",
+    "marty-cagan-20"
+   ],
+   "rank": 2,
+   "top10": [
+    "camille-fournier",
+    "marty-cagan-20",
+    "marty-cagan",
+    "brian-chesky",
+    "kevin-yien",
+    "marty-cagan-20",
+    "marty-cagan",
+    "cam-adams",
+    "melissa-perri",
+    "anuj-rathi"
+   ]
+  },
+  {
+   "id": "q26",
+   "question": "How can you and your team become more innovative?",
+   "relevant": [
+    "sam-schillace"
+   ],
+   "rank": null,
+   "top10": [
+    "eeke-de-milliano",
+    "matt-mochary",
+    "heidi-helfand",
+    "varun-parmar",
+    "chris-hutchins",
+    "katie-dill",
+    "heidi-helfand",
+    "ramesh-johari",
+    "inbal-s",
+    "nicole-forsgren-20"
+   ]
+  },
+  {
+   "id": "q27",
+   "question": "What rituals do great teams use to work well together?",
+   "relevant": [
+    "shishir-mehrotra"
+   ],
+   "rank": null,
+   "top10": [
+    "lane-shackleton",
+    "lane-shackleton",
+    "howie-liu",
+    "melissa-tan",
+    "matt-macinnis",
+    "geoff-charles",
+    "peter-deng",
+    "varun-parmar",
+    "tanguy-crusson",
+    "upasna-gautam"
+   ]
+  },
+  {
+   "id": "q28",
+   "question": "How do you practice continuous product discovery?",
+   "relevant": [
+    "teresa-torres"
+   ],
+   "rank": 1,
+   "top10": [
+    "teresa-torres",
+    "teresa-torres",
+    "teresa-torres",
+    "albert-cheng",
+    "tom-conrad",
+    "oji-udezue",
+    "melissa-perri-denise-tilles",
+    "shaun-clowes",
+    "oji-udezue",
+    "christian-idiodi"
+   ]
+  },
+  {
+   "id": "q29",
+   "question": "How should a founder handle a crisis at their company?",
+   "relevant": [
+    "uri-levine",
+    "uri-levine-20"
+   ],
+   "rank": 1,
+   "top10": [
+    "uri-levine-20",
+    "uri-levine-20",
+    "uri-levine-20",
+    "kenneth-berger",
+    "drew-houston",
+    "deb-liu",
+    "casey-winters_",
+    "jen-abel-20",
+    "dalton-caldwell",
+    "kenneth-berger"
+   ]
+  },
+  {
+   "id": "q30",
+   "question": "How does Figma build product internally?",
+   "relevant": [
+    "yuhki-yamashata",
+    "yamashata"
+   ],
+   "rank": 1,
+   "top10": [
+    "yuhki-yamashata",
+    "yamashata",
+    "yuhki-yamashata",
+    "yamashata",
+    "mihika-kapoor",
+    "dylan-field-20",
+    "claire-butler",
+    "yuhki-yamashata",
+    "yamashata",
+    "mihika-kapoor"
+   ]
+  }
+ ]
+}

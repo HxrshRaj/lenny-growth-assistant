@@ -51,7 +51,12 @@ class Settings(BaseSettings):
     # have no such constraint; this is a local-path-driven default, documented as
     # a real, measured trade-off in docs/architecture.md, not an arbitrary guess.
     retrieval_top_k: int = 3
-    retrieval_min_score: float = 0.15  # cosine similarity floor; below this we treat as "no hit"
+    # Cosine-similarity floor; below it a chunk is "no hit". Model-specific: bge-small
+    # scores everything higher than MiniLM did (its old floor was 0.15). Measured on
+    # the full index: off-topic questions topped out at 0.50-0.65, the 30 eval
+    # questions all scored 0.68 or more (eval/README.md). 0.6 drops most off-topic retrieval
+    # without cutting real questions.
+    retrieval_min_score: float = 0.6
 
     # --- Vector backend: "pgvector" (default, Postgres) or "chroma" (ChromaDB). ---
     # With "chroma", ids are Postgres chunk ids and rows are hydrated from Postgres,
