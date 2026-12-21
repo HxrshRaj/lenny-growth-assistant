@@ -1,0 +1,36 @@
+# Render Blueprint: the API on the free plan (512 MB, sleeps after 15 min idle).
+# The database is Neon (free, pgvector) and the frontend is Vercel; see docs/DEPLOY.md.
+services:
+  - type: web
+    name: lenny-api
+    runtime: docker
+    plan: free
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL # Neon connection string, postgresql+psycopg://...?sslmode=require
+        sync: false
+      - key: MODEL_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY # free key from https://aistudio.google.com/apikey
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: EMBEDDING_BACKEND
+        value: fastembed
+      - key: EMBEDDING_MODEL
+        value: BAAI/bge-small-en-v1.5
+      - key: RETRIEVAL_TOP_K
+        value: "5"
+      - key: CORS_ORIGINS # your Vercel URL, e.g. https://lenny-growth-assistant.vercel.app
+        sync: false
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "6"
+      - key: RATE_LIMIT_PER_DAY
+        value: "40"
+      - key: WEBHOOK_SECRET # optional: enables the n8n webhook
+        sync: false
