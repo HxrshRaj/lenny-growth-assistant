@@ -51,7 +51,7 @@ SELECT pg_size_pretty(pg_total_relation_size('chunks'));
 ## 4. Frontend (Vercel)
 
 1. Import the repo, set **Root Directory** to `apps/web` (framework Vite is detected; `vercel.json` sets the SPA rewrite and headers).
-2. Env var: `VITE_API_BASE_URL=https://<service>.onrender.com`.
+2. Env var: `VITE_API_BASE_URL=/api`. `vercel.json` proxies `/api/*` to the Render service (`lenny-api-n6gl.onrender.com`; change it if your service URL differs). Same-origin calls need no CORS and avoid Render's bot check on cross-site requests.
 3. Deploy, then put the Vercel URL into the API's `CORS_ORIGINS` (step 3) if you haven't.
 
 ## Quotas and protection
