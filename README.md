@@ -6,10 +6,11 @@ with each source linked to the exact moment on YouTube. Answers stream in as the
 written. It can also write a Ship 30 for 30 essay or a Markdown/HTML artifact from
 the same sources.
 
-**Live:** not deployed yet. The free deploy is fully configured (`render.yaml`,
-`apps/web/vercel.json`, [docs/DEPLOY.md](docs/DEPLOY.md)), but it needs accounts and
-a Gemini key only the owner can create. Once it's up, the links go here. No GIF
-until then: it should show the real deployment.
+**Live:** https://lenny-growth-assistant-ecru.vercel.app · **API health:**
+https://lenny-growth-assistant-ecru.vercel.app/api/health (Vercel proxies `/api` to the
+Render free tier, which sleeps when idle: the first request can take about a minute).
+Checked on 2026-12-21: health reports `database: ok` and `knowledge_base: ok`, and a
+streamed question returned a Gemini answer citing the right episode. No GIF yet.
 
 ## Try it in 3 steps
 
@@ -274,7 +275,7 @@ Manual UI test plan: [docs/manual-test-plan.md](docs/manual-test-plan.md).
 
 ## Known limitations
 
-- Not deployed yet (see top); the live URLs, GIF and Gemini answer quality are not verified.
+- Gemini answer quality is checked only by hand (one live question); there is no GIF yet.
 - Answer faithfulness has not been measured (needs an LLM key; see eval/).
 - The eval set is small (30 questions) and written from episode titles; read it as a
   sanity check, not a benchmark.
