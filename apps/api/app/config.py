@@ -7,6 +7,7 @@ never an env var directly, so switching providers never touches application code
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +16,17 @@ class Settings(BaseSettings):
 
     # --- Database ---
     database_url: str = "postgresql+psycopg://lenny:lenny@localhost:5432/lenny"
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg_driver(cls, url: str) -> str:
+        # Neon and most hosts hand out postgres:// or postgresql:// strings. Without a
+        # driver suffix SQLAlchemy picks psycopg2, which isn't installed, so a pasted
+        # string would crash at startup. psycopg 3 accepts sslmode/channel_binding as is.
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
     # --- Model provider toggle (the whole point of Phase 3) ---
     # "anthropic" -> cloud Claude via Anthropic API
