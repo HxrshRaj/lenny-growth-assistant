@@ -83,5 +83,5 @@ def test_config_endpoint_reflects_settings(client):
     resp = client.get("/config")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["model_provider"] in ("anthropic", "ollama")
+    assert body["model_provider"] in ("anthropic", "gemini", "ollama")
     assert isinstance(body["anthropic_configured"], bool)

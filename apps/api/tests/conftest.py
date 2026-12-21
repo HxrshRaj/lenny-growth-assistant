@@ -44,3 +44,15 @@ def client(db_session):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _reset_guards():
+    """Per-IP limits and the answer cache are process-global; isolate tests."""
+    from app.guard import answers, limiter
+
+    limiter.reset()
+    answers.clear()
+    yield
+    limiter.reset()
+    answers.clear()

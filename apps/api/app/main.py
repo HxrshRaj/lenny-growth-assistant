@@ -17,16 +17,10 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("app_startup", model_provider=settings.model_provider, environment=settings.environment)
-    # Eager-load the embedding model here rather than lazily on first request.
-    # Found live: SentenceTransformer's first-ever `.to(device)` call is not
-    # safe against concurrent invocation -- two requests arriving at once right
-    # after a cold container start both triggered PyTorch's lazy meta-tensor
-    # materialization simultaneously and one crashed with "Cannot copy out of
-    # meta tensor; no data!". functools.lru_cache serializes the *function*
-    # call, but real-world traffic (this app's own frontend polling /health and
-    # /config every 15s, plus a real chat request) can still arrive in that
-    # same narrow startup window. Loading it once here, before the app accepts
-    # any request, removes the race entirely.
+    # Load the embedding model before accepting requests. A cold free instance
+    # otherwise pays the load on the first chat (and, with the old PyTorch backend,
+    # two concurrent first requests once crashed with "Cannot copy out of meta
+    # tensor" -- see agent-transcripts/phase-3-agent-layer.md).
     from app.services.embeddings import get_embedder
 
     get_embedder()
@@ -47,10 +41,19 @@ app.add_middleware(
 register_exception_handlers(app)
 
 
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start = time.monotonic()
     response = await call_next(request)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
     duration_ms = int((time.monotonic() - start) * 1000)
     logger.info(
         "request_handled",

@@ -31,6 +31,14 @@ def _error_response(status_code: int, error: str, detail: str, code: str) -> JSO
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+    from app.guard import RateLimited
+
+    @app.exception_handler(RateLimited)
+    async def handle_rate_limited(request: Request, exc: RateLimited):
+        resp = _error_response(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited", exc.detail, "RATE_LIMITED")
+        resp.headers["Retry-After"] = str(exc.retry_after)
+        return resp
+
     @app.exception_handler(NotFoundError)
     async def handle_not_found(request: Request, exc: NotFoundError):
         return _error_response(status.HTTP_404_NOT_FOUND, "not_found", exc.detail, "NOT_FOUND")

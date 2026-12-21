@@ -69,6 +69,12 @@ class HealthOut(BaseModel):
     database: Literal["ok", "unreachable"]
     ollama: Literal["ok", "unreachable", "not_configured"]
     model_provider: str
+    # "ok", "empty" (ingestion not run), "model_mismatch" (index built with a
+    # different embedding model than the API uses: retrieval would be garbage),
+    # or "unknown" (index predates kb_meta).
+    knowledge_base: Literal["ok", "empty", "model_mismatch", "unknown", "unreachable"] = "unknown"
+    embedding: str = ""
+    index_embedding: str | None = None
 
 
 class ConfigOut(BaseModel):
@@ -79,3 +85,5 @@ class ConfigOut(BaseModel):
     anthropic_configured: bool
     gemini_configured: bool
     ollama_reachable: bool
+    starter_questions: list[str] = []
+    rate_limit_per_day: int = 0
