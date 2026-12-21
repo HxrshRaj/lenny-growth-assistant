@@ -1,26 +1,82 @@
 # Lenny Growth Assistant
 
-A full-stack, grounded conversational assistant over [Lenny's Podcast transcripts](https://github.com/ChatPRD/lennys-podcast-transcripts) — retrieval-augmented Q&A, a Ship 30 for 30 essay skill, and a Markdown/HTML artifact viewer, backed by FastAPI + PostgreSQL/pgvector, with a model-provider toggle between Anthropic Claude (cloud) and Ollama (local).
+Ask product and growth questions and get answers grounded **only** in the 303
+[Lenny's Podcast transcripts](https://github.com/ChatPRD/lennys-podcast-transcripts),
+with each source linked to the exact moment on YouTube. Answers stream in as they are
+written. It can also write a Ship 30 for 30 essay or a Markdown/HTML artifact from
+the same sources.
 
-See also: [docs/PRD.md](docs/PRD.md) · [docs/architecture.md](docs/architecture.md) · [docs/design.md](docs/design.md) · [docs/manual-test-plan.md](docs/manual-test-plan.md) · [agent-transcripts/](agent-transcripts/)
+**Live:** not deployed yet. The free deploy is fully configured (`render.yaml`,
+`apps/web/vercel.json`, [docs/DEPLOY.md](docs/DEPLOY.md)), but it needs accounts and
+a Gemini key only the owner can create. Once it's up, the links go here. No GIF
+until then: it should show the real deployment.
 
-## Architecture overview
+## Try it in 3 steps
+
+1. Open the app (live link above, or run it locally with `docker compose up`).
+2. Click a starter question, such as "How should I price an AI product?".
+3. Read the streamed answer, then click **▶ 12:34** on a source to jump to that moment
+   in the episode.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser<br/>React + Vite on Vercel] -- "POST /sessions/{id}/messages/stream (SSE)" --> A
+  subgraph A[FastAPI on Render free]
+    G[per-IP limits<br/>+ answer cache] --> R[intent router]
+    R --> E[fastembed<br/>bge-small ONNX]
+    E --> V[(Neon Postgres<br/>pgvector, HNSW)]
+    R --> L{LLM provider}
+  end
+  L --> GM[Gemini free tier<br/>default]
+  L -.-> OL[Ollama, local]
+  L -.-> AN[Anthropic]
+  N[n8n workflow] -- "HMAC-signed POST /webhooks/ask" --> A
+  I[ingestion/ingest.py<br/>run once] --> V
+```
+
+A turn: the rate limit is checked; the question is embedded in-process (no embedding
+API); the top 5 chunks come from pgvector; a `sources` event goes to the browser
+immediately; then the answer streams as `delta` events, and the saved message (with
+citations) arrives last. Identical stand-alone questions are answered from cache.
+When Gemini's free quota runs out, the user sees a clear "free model quota reached"
+message, and the sources are still shown.
+
+| What's real | What's limited |
+|---|---|
+| Retrieval over all 303 episodes (17,079 chunks, ~0.1 GB in Postgres) | Free Render instance sleeps after 15 min idle; the first request takes ~1 min (the UI shows a "waking up" notice) |
+| Citations with episode, guest and timestamped YouTube link | Rate limits and cache are in memory, so they reset when the instance restarts |
+| Streaming answers from Gemini, Ollama or Anthropic | 40 questions per IP per day (configurable) to protect the free LLM quota |
+| n8n HMAC webhook (`/webhooks/ask`) | Voice input and the Chroma backend need `requirements-extras.txt` and aren't in the free deploy |
+
+## Retrieval quality (measured)
+
+On a labelled 30-question set ([eval/](eval/README.md)), with the full corpus indexed:
+
+| Embedding | recall@1 | recall@5 | recall@10 | MRR@10 |
+|---|---|---|---|---|
+| all-MiniLM-L6-v2 (previous, PyTorch) | 0.433 | 0.700 | 0.767 | 0.551 |
+| bge-small-en-v1.5 (current, ONNX) | 0.500 | 0.667 | 0.700 | 0.573 |
+
+These are about equal: with 30 questions, one question is worth 0.033. The switch
+was made for memory: peak API memory was 291 MB with fastembed vs 504 MB with PyTorch,
+measured locally against Render's 512 MB limit. **Answer faithfulness (LLM judge) has
+not been measured yet**; the script is ready ([eval/README.md](eval/README.md)).
+
+See also: [docs/DEPLOY.md](docs/DEPLOY.md) · [docs/PRD.md](docs/PRD.md) · [docs/architecture.md](docs/architecture.md) · [docs/design.md](docs/design.md) · [docs/manual-test-plan.md](docs/manual-test-plan.md) · [agent-transcripts/](agent-transcripts/)
+
+## Repository layout
 
 ```
 apps/api/       FastAPI backend: sessions/messages (Postgres), retrieval (pgvector),
-                 agent router + skills, model-provider abstraction (Anthropic/Ollama)
-apps/web/        React + Vite frontend: chat UI, Artifact Viewer (sandboxed)
-ingestion/       Standalone pipeline: clone transcript repo -> parse -> chunk ->
-                 embed (sentence-transformers) -> upsert into pgvector
-docs/            PRD, architecture, design, original assignment brief, manual test plan
+                 agent router + skills, model-provider abstraction (Gemini/Ollama/Anthropic)
+apps/web/        React + Vite frontend: streaming chat, citations, Artifact Viewer (sandboxed)
+ingestion/       Clone transcript repo -> parse -> chunk -> embed (fastembed) -> upsert into pgvector
+eval/            Labelled retrieval eval + results
+docs/            Deploy guide, PRD, architecture, design, manual test plan
 agent-transcripts/  Phase-by-phase build/verification log (incl. dead ends + fixes)
 ```
-
-Request flow for a chat turn: `POST /sessions/{id}/messages` → router classifies
-intent (QA / Ship30 essay / Markdown artifact / HTML artifact) → pgvector retrieval
-on the user's message → skill-specific prompt built from retrieved context → LLM
-call via the active provider (Anthropic or Ollama) → response + citations persisted
-and returned. Full detail: [docs/architecture.md](docs/architecture.md).
 
 ## Prerequisites
 
@@ -70,8 +126,8 @@ docker compose --profile ingestion run --rm ingestion
 ```
 
 This clones `ChatPRD/lennys-podcast-transcripts`, chunks ~303 episodes, embeds them
-locally (`all-MiniLM-L6-v2`), and upserts into Postgres. Takes roughly 15-20
-minutes on a laptop CPU (downloads the embedding model once, then re-runnable
+locally (`BAAI/bge-small-en-v1.5` via fastembed), and upserts into Postgres. A full
+run took about 60 minutes on a laptop CPU (downloads the embedding model once, then re-runnable
 idempotently — re-running after a `git pull` on the source repo only re-embeds
 changed/new episodes' worth of new rows, existing rows are upserted in place).
 
@@ -87,10 +143,13 @@ See [.env.example](.env.example) for the full list with inline comments. Summary
 | `ANTHROPIC_API_KEY` | only if provider=anthropic | never commit a real value |
 | `ANTHROPIC_MODEL` | no | defaults to `claude-sonnet-5` |
 | `GEMINI_API_KEY` | only if provider=gemini | never commit a real value |
-| `GEMINI_MODEL` | no | defaults to `gemini-2.0-flash` |
+| `GEMINI_MODEL` | no | defaults to `gemini-2.5-flash` |
 | `OLLAMA_BASE_URL` | only if provider=ollama | where `ollama serve` is reachable from the API container |
 | `OLLAMA_MODEL` | only if provider=ollama | must match a model you've pulled |
-| `EMBEDDING_MODEL` | no | defaults to `all-MiniLM-L6-v2`; change here AND re-run ingestion if you ever swap it |
+| `EMBEDDING_BACKEND` / `EMBEDDING_MODEL` | no | default `fastembed` / `BAAI/bge-small-en-v1.5`; change here AND re-run ingestion with the same values (`/health` reports `model_mismatch` otherwise) |
+| `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_PER_DAY` | no | per-IP chat limits (6 / 40) |
+| `ANSWER_CACHE_SIZE` / `ANSWER_CACHE_TTL_SECONDS` | no | cache for repeated stand-alone questions |
+| `WEBHOOK_SECRET` | no | enables the n8n webhook |
 | `RETRIEVAL_TOP_K` / `RETRIEVAL_MIN_SCORE` | no | retrieval tuning |
 | `CORS_ORIGINS` | no | defaults to the local frontend origin |
 | `VITE_API_BASE_URL` | yes (frontend) | where the frontend finds the API |
@@ -102,7 +161,7 @@ Useful for fast iteration on the API without rebuilding a container each time.
 ```bash
 cd apps/api
 python -m venv .venv && source .venv/Scripts/activate   # Windows Git Bash; use bin/activate on macOS/Linux
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # + requirements-extras.txt for voice/Chroma/PyTorch
 # .env in apps/api/ should point DATABASE_URL at localhost:5442 (see apps/api/.env)
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
@@ -127,6 +186,11 @@ cd apps/api
 source .venv/Scripts/activate
 pytest -v
 ```
+
+Current count: **54 API tests** (run against real Postgres with the full corpus
+indexed) and **3 web unit tests** (`cd apps/web && npm test`). CI
+(`.github/workflows/ci.yml`) runs lint, the API tests after a 5-episode ingest, the
+web tests and the production build.
 
 Requires the `db` container (or a local Postgres) reachable via `DATABASE_URL`.
 Retrieval tests skip gracefully (not fail) if ingestion hasn't been run yet.
@@ -197,10 +261,9 @@ Manual UI test plan: [docs/manual-test-plan.md](docs/manual-test-plan.md).
 - **Empty citations on an otherwise-good answer**: `RETRIEVAL_MIN_SCORE` may be
   filtering out genuinely-relevant-but-lower-scoring chunks for an unusual phrasing
   of the question — try lowering it in `.env` and restarting the API.
-- **`docker compose up` fails building the API image (torch/sentence-transformers
-  download)**: first build downloads a few hundred MB of ML dependencies; slow
-  networks may need the build timeout raised, or run `ingestion`/`api` outside
-  Docker per "Local development" above.
+- **`/health` shows `"knowledge_base": "model_mismatch"`**: the index was built with a
+  different embedding model than the API is configured for. Re-run ingestion with the
+  API's `EMBEDDING_BACKEND`/`EMBEDDING_MODEL`.
 
 ## Integrations: n8n, ChromaDB, voice (added after the core build)
 
@@ -211,8 +274,11 @@ Manual UI test plan: [docs/manual-test-plan.md](docs/manual-test-plan.md).
 
 ## Known limitations
 
-See PRD "Risks and trade-offs" and the honest final-summary note at the end of
-`agent-transcripts/` for the full list — briefly: no streaming responses, no
-multi-session browsing UI, no scheduled corpus refresh, and local-model output
-quality is measurably weaker than the cloud path (disclosed via the provider badge,
-not hidden).
+- Not deployed yet (see top); the live URLs, GIF and Gemini answer quality are not verified.
+- Answer faithfulness has not been measured (needs an LLM key; see eval/).
+- The eval set is small (30 questions) and written from episode titles; read it as a
+  sanity check, not a benchmark.
+- No multi-session browsing UI and no scheduled corpus refresh.
+- Local-model output quality is weaker than the cloud path (shown in the provider badge).
+- The corpus has a few duplicate or mislabelled folders upstream (e.g. two folders for
+  one Matt LeMay episode); they're indexed as-is.
