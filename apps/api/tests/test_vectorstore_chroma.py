@@ -4,7 +4,11 @@ store's ranking, scoring convention, min_score filter and upsert semantics."""
 import hashlib
 import math
 
-from app.services.vectorstore import ChromaStore
+import pytest
+
+pytest.importorskip("chromadb", reason="optional: pip install -r requirements-extras.txt")
+
+from app.services.vectorstore import ChromaStore  # noqa: E402
 
 DIM = 64
 

@@ -1,3 +1,7 @@
+# Runtime dependencies for the API. Kept small on purpose so the service fits a
+# 512 MB free instance: embeddings run on ONNX Runtime via fastembed (no PyTorch).
+# Optional features (voice input, Chroma backend, PyTorch embeddings) live in
+# requirements-extras.txt; test tools live in requirements-dev.txt.
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
@@ -8,21 +12,7 @@ pydantic-settings==2.7.1
 python-dotenv==1.0.1
 pgvector==0.3.6
 httpx==0.28.1
-
-# CPU-only torch wheel -- sentence-transformers pulls torch as a dependency, and
-# the default PyPI wheel drags in several GB of NVIDIA CUDA libraries (cudnn,
-# cublas, ...) that a CPU-only container never uses. The extra index below serves
-# a torch build with no CUDA deps at all -- much smaller/faster image build.
---extra-index-url https://download.pytorch.org/whl/cpu
-torch
-sentence-transformers==3.3.1
+fastembed==0.7.3
 anthropic==0.42.0
-tiktoken==0.8.0
-chromadb==1.0.15
-faster-whisper==1.1.1
 pyyaml==6.0.2
 structlog==24.4.0
-
-# tests
-pytest==8.3.4
-pytest-cov==6.0.0

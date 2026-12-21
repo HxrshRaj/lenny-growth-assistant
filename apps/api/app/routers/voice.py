@@ -38,7 +38,12 @@ class WhisperTranscriber:
         import io
 
         if self._model is None:
-            from faster_whisper import WhisperModel
+            try:
+                from faster_whisper import WhisperModel
+            except ImportError as e:  # optional: requirements-extras.txt
+                raise RuntimeError(
+                    "Voice input needs faster-whisper: pip install -r requirements-extras.txt"
+                ) from e
 
             self._model = WhisperModel(self._model_size, compute_type="int8")
         segments, _ = self._model.transcribe(io.BytesIO(audio))

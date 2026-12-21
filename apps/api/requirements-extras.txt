@@ -1,0 +1,9 @@
+# Optional, heavy features. Not installed in the free deploy.
+#   - voice input over /ws/voice        -> faster-whisper
+#   - VECTOR_BACKEND=chroma             -> chromadb
+#   - EMBEDDING_BACKEND=sentence-transformers (the original all-MiniLM-L6-v2 path) -> torch
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers==3.3.1
+chromadb==1.0.15
+faster-whisper==1.1.1
