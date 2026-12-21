@@ -38,7 +38,12 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = 4096
 
     # --- Retrieval ---
-    embedding_model: str = "all-MiniLM-L6-v2"
+    # fastembed (ONNX, no PyTorch; fits a 512 MB instance) or sentence-transformers.
+    # Changing either means re-running ingestion: vectors from different models
+    # don't mix. Both defaults are 384-dim, matching the chunks.embedding column.
+    embedding_backend: Literal["fastembed", "sentence-transformers"] = "fastembed"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_cache_dir: str = ""  # fastembed model cache; empty = library default
     # 3, not 5: measured live on this build's local model (3.8B, CPU, 4096 ctx) --
     # 5 chunks pushed prompt processing past even a 240s timeout. 3 chunks keeps
     # answers grounded (still multiple independent sources) while actually being
@@ -59,6 +64,15 @@ class Settings(BaseSettings):
 
     # --- Voice (Whisper via faster-whisper) ---
     whisper_model: str = "base.en"
+
+    # --- Public-deploy protection ---
+    # Per client IP. A chat turn costs one LLM call on a free-tier key, so the daily
+    # cap matters more than the per-minute one.
+    rate_limit_per_minute: int = 6
+    rate_limit_per_day: int = 40
+    # Identical first questions (no history) are answered from an in-memory cache.
+    answer_cache_size: int = 256
+    answer_cache_ttl_seconds: int = 6 * 3600
 
     # --- CORS ---
     cors_origins: str = "http://localhost:5173"

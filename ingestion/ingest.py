@@ -24,6 +24,7 @@ from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).parent))
 from chunker import chunk_turns  # noqa: E402
+from embedder import Embedder  # noqa: E402
 from parser import parse_transcript  # noqa: E402
 
 REPO_URL = "https://github.com/ChatPRD/lennys-podcast-transcripts.git"
@@ -45,13 +46,6 @@ def clone_or_update(repo_dir: Path) -> None:
         print(f"[ingest] cloning {REPO_URL} -> {repo_dir}")
         repo_dir.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(repo_dir)], check=True)
-
-
-def load_embedder(model_name: str):
-    from sentence_transformers import SentenceTransformer
-
-    print(f"[ingest] loading embedding model '{model_name}' (first run downloads it)...")
-    return SentenceTransformer(model_name)
 
 
 UPSERT_SQL = """
@@ -96,7 +90,6 @@ def main() -> None:
         print("ERROR: DATABASE_URL is not set.", file=sys.stderr)
         sys.exit(1)
 
-    embedding_model_name = os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 
     repo_dir = Path(args.repo_dir)
     if not args.skip_clone:
@@ -107,7 +100,7 @@ def main() -> None:
         episode_dirs = episode_dirs[: args.limit]
     print(f"[ingest] found {len(episode_dirs)} episode folders")
 
-    embedder = load_embedder(embedding_model_name)
+    embedder = Embedder()
 
     conn = psycopg.connect(to_psycopg_url(database_url), autocommit=False)
     register_vector(conn)
@@ -131,7 +124,7 @@ def main() -> None:
 
         drafts = chunk_turns(turns)
         texts = [d.text for d in drafts]
-        embeddings = embedder.encode(texts, show_progress_bar=False, normalize_embeddings=True)
+        embeddings = embedder.passages(texts)
 
         youtube_url = frontmatter.get("youtube_url", "")
         rows = []
@@ -167,6 +160,14 @@ def main() -> None:
         conn.commit()
         total_chunks += len(rows)
 
+    # Record which model built the index so the API can refuse to mix vectors.
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO kb_meta (key, value) VALUES ('embedding', %s) "
+            "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+            (f"{embedder.backend}:{embedder.model_name}",),
+        )
+    conn.commit()
     conn.close()
 
     print(f"\n[ingest] done. {total_chunks} chunks upserted across {len(episode_dirs) - len(skipped)} episodes.")
